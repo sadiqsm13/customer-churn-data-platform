@@ -1,0 +1,32 @@
+pipeline:
+  name: customer_churn_lakehouse
+  default_engine: pyspark  # pyspark | duckdb
+  seed: 42
+  default_customers: 1200
+  default_days: 90
+
+paths:
+  raw_dir: data/raw
+  bronze_dir: data/bronze
+  silver_dir: data/silver
+  dlq_dir: data/dlq
+  warehouse_path: data/warehouse/churn_lakehouse.duckdb
+  reports_dir: reports
+  stream_spool_dir: data/stream_spool
+
+spark:
+  app_name: CustomerChurnSilverETL
+  master: local[*]
+  shuffle_partitions: 8
+  driver_memory: 2g
+  timezone: UTC
+
+streaming:
+  kafka_bootstrap_servers: localhost:9092
+  kafka_topic: churn.usage_events
+  micro_batch_size: 250
+  flush_interval_seconds: 5
+
+sla:
+  max_dlq_ratio: 0.05
+  max_pipeline_duration_seconds: 300

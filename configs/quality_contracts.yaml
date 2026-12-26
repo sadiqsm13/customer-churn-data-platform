@@ -1,0 +1,136 @@
+# Declarative Data Quality Contracts (Great Expectations-style)
+# Evaluated by src/quality/validator.py as hard pipeline gates.
+
+datasets:
+  bronze_customers:
+    layer: bronze
+    min_rows: 1
+    required_columns:
+      - customer_id
+      - updated_at
+      - _ingested_at
+      - _batch_id
+    max_null_ratio:
+      customer_id: 0.0
+      updated_at: 0.0
+
+  bronze_usage_events:
+    layer: bronze
+    min_rows: 1
+    required_columns:
+      - event_id
+      - customer_id
+      - event_ts
+      - event_type
+      - _ingested_at
+    max_null_ratio:
+      event_id: 0.0
+      customer_id: 0.0
+
+  silver_customers_scd2:
+    layer: silver
+    min_rows: 1
+    required_columns:
+      - customer_sk
+      - customer_id
+      - plan_id
+      - segment
+      - region
+      - status
+      - monthly_charge
+      - valid_from
+      - valid_to
+      - is_current
+      - row_hash
+    unique_columns:
+      - customer_sk
+    max_null_ratio:
+      customer_sk: 0.0
+      customer_id: 0.0
+      plan_id: 0.0
+      status: 0.0
+      monthly_charge: 0.0
+    accepted_values:
+      status: ["active", "at_risk", "churned", "paused"]
+      segment: ["SMB", "Mid-Market", "Enterprise"]
+    value_ranges:
+      monthly_charge:
+        min: 0.0
+        max: 100000.0
+
+  silver_subscriptions:
+    layer: silver
+    min_rows: 1
+    required_columns:
+      - subscription_id
+      - customer_id
+      - plan_id
+      - billing_month
+      - mrr_amount
+      - payment_status
+    unique_columns:
+      - subscription_id
+    max_null_ratio:
+      subscription_id: 0.0
+      customer_id: 0.0
+      mrr_amount: 0.0
+    accepted_values:
+      payment_status: ["paid", "failed", "refunded", "pending"]
+    value_ranges:
+      mrr_amount:
+        min: 0.0
+        max: 100000.0
+    foreign_keys:
+      - column: customer_id
+        ref_dataset: silver_customers_current
+        ref_column: customer_id
+
+  silver_usage_events:
+    layer: silver
+    min_rows: 1
+    required_columns:
+      - event_id
+      - customer_id
+      - event_ts
+      - event_date
+      - event_type
+      - duration_sec
+    unique_columns:
+      - event_id
+    max_null_ratio:
+      event_id: 0.0
+      customer_id: 0.0
+      event_date: 0.0
+    value_ranges:
+      duration_sec:
+        min: 0
+        max: 86400
+
+  silver_support_tickets:
+    layer: silver
+    min_rows: 1
+    required_columns:
+      - ticket_id
+      - customer_id
+      - created_date
+      - category
+      - priority
+      - status
+      - resolution_hours
+      - csat_score
+    unique_columns:
+      - ticket_id
+    max_null_ratio:
+      ticket_id: 0.0
+      customer_id: 0.0
+      priority: 0.0
+    accepted_values:
+      priority: ["low", "medium", "high", "critical"]
+      status: ["open", "in_progress", "resolved", "escalated"]
+    value_ranges:
+      resolution_hours:
+        min: 0.0
+        max: 720.0
+      csat_score:
+        min: 1.0
+        max: 5.0

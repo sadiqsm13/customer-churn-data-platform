@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-test-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Lint with ruff
+        run: ruff check src scripts tests orchestration
+
+      - name: Run unit & integration tests
+        env:
+          PYTHONPATH: .
+        run: pytest
+
+      - name: End-to-end smoke pipeline (DuckDB engine + dbt build + report)
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m scripts.run_pipeline \
+            --batch-date 2026-12-25 \
+            --engine duckdb \
+            --customers 250 \
+            --days 45
+
+      - name: Streaming micro-batch smoke test
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m src.streaming.event_producer --count 100
+          python -m src.streaming.event_consumer --batch-date 2026-12-25
+
+      - name: Upload generated executive report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: churn-executive-report
+          path: reports/churn_executive_report.html

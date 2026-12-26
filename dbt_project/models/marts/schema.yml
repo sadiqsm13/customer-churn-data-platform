@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "SCD Type 2 customer dimension retaining plan and status transitions."
+    columns:
+      - name: customer_sk
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [not_null]
+      - name: segment
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SMB', 'Mid-Market', 'Enterprise']
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['active', 'at_risk', 'churned', 'paused']
+
+  - name: dim_plan
+    description: "Subscription plan catalog dimension."
+    columns:
+      - name: plan_id
+        tests: [unique, not_null]
+      - name: monthly_charge
+        tests: [not_null]
+
+  - name: dim_date
+    description: "Calendar date dimension."
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+      - name: date_day
+        tests: [unique, not_null]
+
+  - name: fct_subscriptions
+    description: "Monthly billing fact table with MRR movement classification."
+    columns:
+      - name: subscription_id
+        tests: [unique, not_null]
+      - name: customer_id
+        tests: [not_null]
+      - name: plan_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_plan')
+                field: plan_id
+      - name: mrr_movement_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['new', 'expansion', 'contraction', 'retained']
+
+  - name: fct_daily_usage
+    description: "Daily customer product telemetry fact table."
+    columns:
+      - name: customer_id
+        tests: [not_null]
+      - name: event_date
+        tests: [not_null]
+
+  - name: fct_support_tickets
+    description: "Customer support tickets fact table."
+    columns:
+      - name: ticket_id
+        tests: [unique, not_null]
+      - name: priority
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['low', 'medium', 'high', 'critical']
+
+  - name: mart_churn_kpis
+    description: "Monthly SaaS KPI mart (MRR, ARPU, failed invoices, NRR)."
+    columns:
+      - name: billing_month
+        tests: [unique, not_null]
+
+  - name: mart_churn_features
+    description: "ML-ready customer churn feature store (1 row per active customer)."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: churn_risk_tier
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Low', 'Medium', 'High', 'Critical']
+
+  - name: mart_executive_summary
+    description: "Executive summary mart grouped by region, segment, and plan."
+    columns:
+      - name: region
+        tests: [not_null]
+      - name: segment
+        tests: [not_null]
+      - name: plan_name
+        tests: [not_null]

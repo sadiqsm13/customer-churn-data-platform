@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Customer Churn Lakehouse — Executive & Pipeline Report</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 28px; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .kpi-value { font-size: 28px; font-weight: 700; margin-top: 8px; color: var(--accent); }
+  .kpi-value.bad { color: var(--bad); } .kpi-value.ok { color: var(--ok); } .kpi-value.warn { color: var(--warn); }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 22px; }
+  h2 { margin: 0 0 14px; font-size: 17px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge.ok { background: rgba(34,197,94,.18); color: var(--ok); }
+  .badge.bad { background: rgba(239,68,68,.18); color: var(--bad); }
+  .badge.warn { background: rgba(245,158,11,.18); color: var(--warn); }
+  .bar-wrap { background: #0f172a; border-radius: 6px; height: 10px; width: 100%; overflow: hidden; }
+  .bar { height: 100%; background: var(--accent); }
+</style>
+</head>
+<body>
+  <h1>Customer Churn Lakehouse — Executive & Pipeline Report</h1>
+  <div class="subtitle">Generated 2026-12-26 02:51:02 UTC · Batch Date: 2026-12-25 · Engine: pyspark · Warehouse: DuckDB Gold Marts</div>
+
+  <div class="grid">
+    <div class="card"><div class="kpi-label">Total Customers</div><div class="kpi-value">1200</div></div>
+    <div class="card"><div class="kpi-label">Logo Churn Rate</div><div class="kpi-value bad">16.5%</div></div>
+    <div class="card"><div class="kpi-label">Monthly Recurring Revenue</div><div class="kpi-value ok">$117,620</div></div>
+    <div class="card"><div class="kpi-label">MRR at Risk (High/Critical)</div><div class="kpi-value warn">$13,675</div></div>
+    <div class="card"><div class="kpi-label">SCD2 History Versions</div><div class="kpi-value">1904</div></div>
+    <div class="card"><div class="kpi-label">DQ Checks Passed</div><div class="kpi-value ok">79/79</div></div>
+  </div>
+
+  <section>
+    <h2>Churn Risk Distribution</h2>
+    <table>
+      <thead><tr><th>Risk Tier</th><th>Customers</th><th>Share</th><th>Avg Risk Score</th><th>Total MRR</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td><span class="badge bad">Critical</span></td>
+          <td>201</td>
+          <td style="width:220px;"><div class="bar-wrap"><div class="bar" style="width:16.8%;"></div></div> 16.8%</td>
+          <td>78.4</td>
+          <td>$19,889</td>
+        </tr>
+        
+        <tr>
+          <td><span class="badge bad">High</span></td>
+          <td>131</td>
+          <td style="width:220px;"><div class="bar-wrap"><div class="bar" style="width:10.9%;"></div></div> 10.9%</td>
+          <td>45.8</td>
+          <td>$13,409</td>
+        </tr>
+        
+        <tr>
+          <td><span class="badge warn">Medium</span></td>
+          <td>128</td>
+          <td style="width:220px;"><div class="bar-wrap"><div class="bar" style="width:10.7%;"></div></div> 10.7%</td>
+          <td>22.0</td>
+          <td>$12,842</td>
+        </tr>
+        
+        <tr>
+          <td><span class="badge ok">Low</span></td>
+          <td>740</td>
+          <td style="width:220px;"><div class="bar-wrap"><div class="bar" style="width:61.7%;"></div></div> 61.7%</td>
+          <td>3.3</td>
+          <td>$71,480</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Top Revenue-at-Risk Segments</h2>
+    <table>
+      <thead><tr><th>Region</th><th>Segment</th><th>Plan</th><th>Customers</th><th>Churn %</th><th>MRR at Risk</th><th>Avg CSAT</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>India</td><td>SMB</td><td>Enterprise</td>
+          <td>11</td><td>0.0%</td>
+          <td>$1,495</td><td>3.8</td>
+        </tr>
+        
+        <tr>
+          <td>India</td><td>Enterprise</td><td>Enterprise</td>
+          <td>36</td><td>22.22%</td>
+          <td>$1,196</td><td>3.95</td>
+        </tr>
+        
+        <tr>
+          <td>North America</td><td>Enterprise</td><td>Enterprise</td>
+          <td>33</td><td>12.12%</td>
+          <td>$1,196</td><td>3.83</td>
+        </tr>
+        
+        <tr>
+          <td>India</td><td>Mid-Market</td><td>Growth</td>
+          <td>66</td><td>16.67%</td>
+          <td>$1,032</td><td>3.76</td>
+        </tr>
+        
+        <tr>
+          <td>EMEA</td><td>SMB</td><td>Enterprise</td>
+          <td>9</td><td>0.0%</td>
+          <td>$897</td><td>4.08</td>
+        </tr>
+        
+        <tr>
+          <td>APAC</td><td>Enterprise</td><td>Enterprise</td>
+          <td>22</td><td>9.09%</td>
+          <td>$598</td><td>4.13</td>
+        </tr>
+        
+        <tr>
+          <td>EMEA</td><td>Enterprise</td><td>Enterprise</td>
+          <td>18</td><td>22.22%</td>
+          <td>$598</td><td>3.97</td>
+        </tr>
+        
+        <tr>
+          <td>APAC</td><td>Mid-Market</td><td>Growth</td>
+          <td>39</td><td>12.82%</td>
+          <td>$516</td><td>3.87</td>
+        </tr>
+        
+        <tr>
+          <td>India</td><td>SMB</td><td>Pro</td>
+          <td>61</td><td>13.11%</td>
+          <td>$472</td><td>4.02</td>
+        </tr>
+        
+        <tr>
+          <td>North America</td><td>SMB</td><td>Pro</td>
+          <td>49</td><td>12.24%</td>
+          <td>$413</td><td>3.89</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Monthly SaaS KPIs (Gold Mart)</h2>
+    <table>
+      <thead><tr><th>Billing Month</th><th>Active</th><th>Total MRR</th><th>Collected MRR</th><th>Failed MRR</th><th>ARPU</th><th>NRR %</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>2026-09-01</td><td>800</td>
+          <td>$68,910</td><td>$63,595</td>
+          <td>$3,383</td><td>$86.14</td>
+          <td>100.0%</td>
+        </tr>
+        
+        <tr>
+          <td>2026-10-01</td><td>938</td>
+          <td>$80,492</td><td>$72,153</td>
+          <td>$6,456</td><td>$85.81</td>
+          <td>100.0%</td>
+        </tr>
+        
+        <tr>
+          <td>2026-11-01</td><td>1084</td>
+          <td>$92,426</td><td>$84,189</td>
+          <td>$7,012</td><td>$85.26</td>
+          <td>100.0%</td>
+        </tr>
+        
+        <tr>
+          <td>2026-12-01</td><td>1131</td>
+          <td>$113,369</td><td>$98,148</td>
+          <td>$13,213</td><td>$100.24</td>
+          <td>110.39%</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Pipeline Observability — Stage Metrics</h2>
+    <table>
+      <thead><tr><th>Stage</th><th>Dataset</th><th>Engine</th><th>Rows In</th><th>Rows Out</th><th>DLQ</th><th>Duration (s)</th><th>Status</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td>bronze_ingest</td><td>plans</td><td>pyarrow</td>
+          <td>4</td><td>4</td><td>0</td>
+          <td>0.383</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>bronze_ingest</td><td>customers</td><td>pyarrow</td>
+          <td>1951</td><td>1951</td><td>0</td>
+          <td>0.099</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>bronze_ingest</td><td>subscriptions</td><td>pyarrow</td>
+          <td>4020</td><td>4020</td><td>0</td>
+          <td>0.131</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>bronze_ingest</td><td>support_tickets</td><td>pyarrow</td>
+          <td>1457</td><td>1457</td><td>0</td>
+          <td>0.038</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>bronze_ingest</td><td>usage_events</td><td>pyarrow</td>
+          <td>206994</td><td>206477</td><td>517</td>
+          <td>8.301</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>silver_transform</td><td>plans</td><td>pyspark</td>
+          <td>4</td><td>4</td><td>0</td>
+          <td>9.544</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>silver_transform</td><td>customers_scd2</td><td>pyspark</td>
+          <td>1951</td><td>1904</td><td>0</td>
+          <td>9.732</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>silver_transform</td><td>subscriptions</td><td>pyspark</td>
+          <td>4020</td><td>3953</td><td>0</td>
+          <td>1.406</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>silver_transform</td><td>usage_events</td><td>pyspark</td>
+          <td>206477</td><td>204452</td><td>0</td>
+          <td>5.129</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+        <tr>
+          <td>silver_transform</td><td>support_tickets</td><td>pyspark</td>
+          <td>1457</td><td>1457</td><td>0</td>
+          <td>1.048</td><td><span class="badge ok">SUCCESS</span></td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

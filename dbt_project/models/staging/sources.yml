@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: silver
+    description: "Cleaned, deduplicated, contract-validated Silver layer Parquet tables."
+    tables:
+      - name: plans
+        description: "Reference subscription plan catalog."
+        meta:
+          external_location: "{{ env_var('SILVER_DIR', '../data/silver') }}/plans/*.parquet"
+      - name: customers_scd2
+        description: "Customer SCD Type 2 history table produced by PySpark/DuckDB Silver ETL."
+        meta:
+          external_location: "{{ env_var('SILVER_DIR', '../data/silver') }}/customers_scd2/*.parquet"
+      - name: subscriptions
+        description: "Deduplicated monthly billing ledger."
+        meta:
+          external_location: "{{ env_var('SILVER_DIR', '../data/silver') }}/subscriptions/*.parquet"
+      - name: usage_events
+        description: "Deduplicated product telemetry & usage events."
+        meta:
+          external_location: "{{ env_var('SILVER_DIR', '../data/silver') }}/usage_events/*.parquet"
+      - name: support_tickets
+        description: "Deduplicated customer support tickets with SLA and CSAT metrics."
+        meta:
+          external_location: "{{ env_var('SILVER_DIR', '../data/silver') }}/support_tickets/*.parquet"
